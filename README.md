@@ -74,7 +74,7 @@ Interactive documentation is at `/docs`, and the OpenAPI file at `/openapi.json`
 Requests follow the [Standard Webhooks](https://www.standardwebhooks.com/) specification, so receivers can check them with its libraries for most languages. In Python, `hookline.signing.verify` does it:
 
 ```python
-verify(secret, headers, body)   # raises SignatureError if forged, changed or older than five minutes
+verify(secret, headers, body)  # raises SignatureError if forged, changed or older than five minutes
 ```
 
 Delivery is **at least once**, and order is not guaranteed. A receiver should remember each `webhook-id` and ignore one it has seen. [`examples/receiver.py`](examples/receiver.py) shows how.
