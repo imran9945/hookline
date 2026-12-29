@@ -1,5 +1,5 @@
 # One base for both stages, so an update can't leave them on different Python versions.
-FROM python:3.13-slim-bookworm AS base
+FROM python:3.15-slim-bookworm AS base
 WORKDIR /app
 
 FROM base AS build
