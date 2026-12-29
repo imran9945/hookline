@@ -1,0 +1,37 @@
+# For trying Hookline on your own computer. The database password is only reachable from inside Docker.
+x-hookline: &hookline
+  build: .
+  environment:
+    HOOKLINE_DATABASE_URL: postgresql://hookline:local-only@db:5432/hookline
+    HOOKLINE_ENCRYPTION_KEY: ${HOOKLINE_ENCRYPTION_KEY:?Run "make key" first}
+    HOOKLINE_ALLOW_PRIVATE_URLS: "true"
+    HOOKLINE_RETRY_DELAYS: "[2, 5, 10, 30]"
+  extra_hosts: ["host.docker.internal:host-gateway"]
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: hookline
+      POSTGRES_PASSWORD: local-only
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U hookline]
+      interval: 2s
+      retries: 20
+  migrate:
+    <<: *hookline
+    command: migrate
+    depends_on: { db: { condition: service_healthy } }
+  api:
+    <<: *hookline
+    command: api --host 0.0.0.0
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  worker:
+    <<: *hookline
+    command: worker
+    depends_on: { migrate: { condition: service_completed_successfully } }
+
+volumes:
+  data:
