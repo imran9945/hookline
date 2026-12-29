@@ -16,7 +16,7 @@ Sending a webhook looks like one line of code. Then a customer's server is down 
 
 | What goes wrong | What Hookline does |
 |---|---|
-| The receiver is down | Tries again after 5 seconds, 30 seconds, 2 minutes and so on, for about 37 hours |
+| The receiver is down | Tries again after 5 seconds, 30 seconds, 2 minutes and so on, for about 36 hours |
 | It stays down | Marks the delivery dead and keeps it, ready to send again with one click |
 | Your worker crashes halfway | Another worker notices and takes over |
 | Your own call to Hookline times out, so you repeat it | The same `Idempotency-Key` never makes a second event |
